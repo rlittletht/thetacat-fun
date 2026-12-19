@@ -39,8 +39,18 @@ dotnet run
 ```
 thetacat-fun/
 ├── src/
+│   ├── Controller/     # controller classes for handling core function dispatch, http requests, and response formatting
+│   |   ├── Executors/       # classes responsible for executing functions
+|   │   ├── Extensions/      # extension methods and helper classes
+|   │   ├── FunctionAuthentication/  # classes related to function authentication
+│   |   └── Middleware/      # custom middleware classes for request/response processing
+│   ├── Database/       # Database layer, providing abstracted access to data. Separated by backend type (e.g. SQL, SQLite, Shared)
+│   ├── Functions/       # Azure Function classes
+│   ├── Model/          # classes for querying and manipulating data (often via Database)
+│   ├── Types/          # all public types
+│   |   ├── Model /      # public model types used in this service
+│   |   └── Wire/      # public wire types used in this service
 │   ├── Program.cs      # Application startup and dependency injection setup
-│   ├── Function1.cs    # HTTP-triggered Azure Function (template)
 |── CatFun.csproj       # Project file with framework/package references
 ├── host.json           # Azure Functions host configuration (OpenTelemetry enabled)
 ├── Properties/         # Configuration and launch settings
@@ -71,7 +81,7 @@ thetacat-fun/
 - Use the same C# coding conventions as the TriageCat Azure Functions project
 - Do not use `var`; declare variables with explicit types
 - Prefer explicit, descriptive types and names
-- Keep one focused change at a time
+- Keep one focused change at a time unless it is necessary to address related concerns together or directed otherwise
 
 ### Function Structure
 - Each function is a public class with a method decorated with `[Function("FunctionName")]`
@@ -80,12 +90,34 @@ thetacat-fun/
 - Use `ILogger<T>` for structured logging
 
 ### Namespace
-- Functions are in the `Catfun` namespace
+- The root namespace for the project is `Catfun`. All other namespaces should follow the pattern `Catfun.SubNamespace`
+- 
 
 ### Nullable & Implicit Usings
 - Nullable reference types are enabled (`<Nullable>enable</Nullable>`)
 - Implicit usings are enabled (`<ImplicitUsings>enable</ImplicitUsings>`)
 - Use non-nullable reference types where appropriate
+
+### Naming conventions
+With the exception of wire protocol types, follow the naming conventions outlined below.
+
+- Use PascalCase for class and method names
+- Use camelCase for local variables and parameters
+- Prefix private fields with an m and an underscore (m_)
+- Use descriptive names that convey the purpose of the variable or method
+
+### Class Properties
+- Data should be stored in private members (m_ prefix) and accessed via public getter and setter methods
+
+### Public Types
+- Place all public types in the `Types.Model` or `Types.Wire` as appropriate
+- Use PascalCase for type names
+- For Wire Types, **use camel case for members** (this is consistent with typical JSON naming conventions and is an exception to the C# naming conventions)
+- Keep types focused and cohesive, representing a single concept or entity
+- Model types should have a parameterless constructor and public setters for all members
+- Wire types should have public properties with camel case naming and should be serializable to JSON
+- Types should provide static methods for creation from the associated wire type (`CreateFromWire(WireType wire)` or `CreateFromModel(ModelType model)`) and a `ToWire()` or `ToModel()` getter for conversion back to the wire type)
+
 
 ## Common Tasks
 
