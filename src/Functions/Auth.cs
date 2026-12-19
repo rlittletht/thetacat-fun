@@ -130,4 +130,29 @@ public class Auth
                 return result.ToWire();
             });
     }
+
+    /*----------------------------------------------------------------------------
+        %%Function: CreateAuthUserWithProfile
+        %%Qualified: Catfun.Functions.Auth.CreateAuthUserWithProfile
+    ----------------------------------------------------------------------------*/
+    [Function("CreateAuthUserWithProfile")]
+    public async Task<HttpResponseData> CreateAuthUserWithProfile(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", "options", Route = "auth/CreateAuthUserWithProfile")]
+        HttpRequestData request,
+        FunctionContext context)
+    {
+        return await Executor.ExecutePost<Catfun.Types.Wire.Auth.CreateAuthUserWithProfileParam, Catfun.Types.Wire.Auth.CreateAuthUserResult>(
+            request,
+            context,
+            new CorrelationID(),
+            null,
+            async (executorContext, createParams) =>
+            {
+                Catfun.Types.Model.Auth.CreateAuthUserWithProfileParam modelParams =
+                    Catfun.Types.Model.Auth.CreateAuthUserWithProfileParam.CreateFromWire(createParams!);
+                Catfun.Types.Model.Auth.CreateAuthUserResult result =
+                    Catfun.Model.Auth.CreateAuthUserWithProfile(executorContext.CorrelationId, modelParams);
+                return result.ToWire();
+            });
+    }
 }

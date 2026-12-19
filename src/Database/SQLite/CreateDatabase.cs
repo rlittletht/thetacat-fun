@@ -85,6 +85,19 @@ public static class CreateDatabase
     }
 
     /*----------------------------------------------------------------------------
+        %%Function: CreateUserProfileTable
+        %%Qualified: Catfun.Database.SQLite.CreateDatabase.CreateUserProfileTable
+    ----------------------------------------------------------------------------*/
+    private static void CreateUserProfileTable(ISql connection)
+    {
+        connection.ExecuteNonQuery(
+            "CREATE TABLE IF NOT EXISTS tc_userprofile ("
+            + "id VARCHAR(36) NOT NULL PRIMARY KEY,"
+            + "firstname VARCHAR(64) NOT NULL,"
+            + "lastname VARCHAR(64) NOT NULL);");
+    }
+
+    /*----------------------------------------------------------------------------
         %%Function: CreateOrInitializeDatabase
         %%Qualified: Catfun.Database.SQLite.CreateDatabase.CreateOrInitializeDatabase
 
@@ -95,6 +108,7 @@ public static class CreateDatabase
         TCore.SQLiteClient.SQLite connection = TCore.SQLiteClient.SQLite.OpenConnection($"Data Source={databasePath}");
         CreateAuthTable(connection);
         CreateClaimsTable(connection);
+        CreateUserProfileTable(connection);
         return connection;
     }
 
@@ -137,6 +151,11 @@ public static class CreateDatabase
         if (!IsTableDefined(connection, "tc_claims"))
         {
             CreateClaimsTable(connection);
+        }
+
+        if (!IsTableDefined(connection, "tc_userprofile"))
+        {
+            CreateUserProfileTable(connection);
         }
     }
 }

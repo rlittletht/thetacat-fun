@@ -18,15 +18,18 @@ public static class CatFunSql
     public static SqlCommandTextInit s_SelectBase_AuthWithClaims =
         new SqlCommandTextInit(
             "SELECT $$tc_auth$$.userid, $$tc_auth$$.email, $$tc_auth$$.password, "
-            + "$$tc_claims$$.claim, $$tc_claims$$.value "
+            + "$$tc_claims$$.claim, $$tc_claims$$.value, $$tc_userprofile$$.firstname, $$tc_userprofile$$.lastname "
             + "FROM $$#tc_auth$$ "
+            + "LEFT OUTER JOIN $$#tc_userprofile$$ "
+            + "ON $$tc_auth$$.userid = $$tc_userprofile$$.id "
             + "LEFT OUTER JOIN $$#tc_claims$$ "
             + "ON $$tc_auth$$.userid = $$tc_claims$$.userid ",
             new TableAliases(
                 new Dictionary<string, string>
                 {
                     { "tc_auth", "AUTH" },
-                    { "tc_claims", "CLAIMS" }
+                    { "tc_claims", "CLAIMS" },
+                    { "tc_userprofile", "PROFILE" }
                 }));
 
     /*----------------------------------------------------------------------------

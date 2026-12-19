@@ -173,4 +173,28 @@ public static class Auth
             UserId = userId.ToString()
         };
     }
+
+    /*----------------------------------------------------------------------------
+        %%Function: CreateAuthUserWithProfile
+        %%Qualified: Catfun.Model.Auth.CreateAuthUserWithProfile
+    ----------------------------------------------------------------------------*/
+    public static CreateAuthUserResult CreateAuthUserWithProfile(CorrelationID correlationId, CreateAuthUserWithProfileParam createParams)
+    {
+        if (string.IsNullOrEmpty(createParams.AuthUser.Email))
+            throw new Catfun.Controller.TcExcptionInvalidArgument("email address null or empty");
+
+        ValidateUserCreateParamsAndHashPassword(createParams.AuthUser);
+        Guid userId = Session.Database.CreateAuthUserForEmailPassword(correlationId, createParams.AuthUser.Email, createParams.AuthUser.Password);
+
+        Session.Database.SetUserProfile(
+            correlationId,
+            userId,
+            createParams.UserProfile.FirstName,
+            createParams.UserProfile.LastName);
+
+        return new CreateAuthUserResult
+        {
+            UserId = userId.ToString()
+        };
+    }
 }

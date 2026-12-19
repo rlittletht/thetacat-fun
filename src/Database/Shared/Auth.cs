@@ -61,7 +61,7 @@ public static class Auth
                         UserId = reader.GetGuid(0),
                         Email = reader.GetString(1),
                         Password = reader.GetString(2),
-                        DisplayName = string.Empty,
+                        DisplayName = $"{reader.GetNullableString(5)} {reader.GetNullableString(6)}",
                         Claim = reader.GetNullableString(3),
                         ClaimValue = reader.GetNullableString(4)
                     };
@@ -90,7 +90,7 @@ public static class Auth
                 building.UserId = reader.GetGuid(0);
                 building.Email = reader.GetString(1);
                 building.Password = reader.GetString(2);
-                building.DisplayName = string.Empty;
+                building.DisplayName = $"{reader.GetNullableString(5)} {reader.GetNullableString(6)}";
                 building.Claim = reader.GetNullableString(3);
                 building.ClaimValue = reader.GetNullableString(4);
             },

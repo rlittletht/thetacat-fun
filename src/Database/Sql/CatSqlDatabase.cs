@@ -46,6 +46,9 @@ public class CatSqlDatabase : ICatDatabase
     public AuthUserEx GetAuthInfoFromUser(CorrelationID correlationId, Guid userId) =>
         Invoke(Catfun.Database.Shared.Auth.GetAuthInfoFromUser, this, correlationId, userId);
 
+    public void SetUserProfile(CorrelationID correlationId, Guid userId, string firstName, string lastName) =>
+        VoidInvoke(Catfun.Database.Shared.UserProfile.SetUserProfile, this, correlationId, userId, firstName, lastName);
+
     #region Generic Invoke
 
     /*----------------------------------------------------------------------------
@@ -53,6 +56,12 @@ public class CatSqlDatabase : ICatDatabase
         %%Qualified: Catfun.Database.Sql.CatSqlDatabase.VoidInvoke
     ----------------------------------------------------------------------------*/
     public delegate void VoidInvoke2Del<in T1, in T2>(ISql isql, CorrelationID correlationId, T1 t1, T2 t2);
+
+    /*----------------------------------------------------------------------------
+        %%Function: VoidInvoke
+        %%Qualified: Catfun.Database.Sql.CatSqlDatabase.VoidInvoke
+    ----------------------------------------------------------------------------*/
+    public delegate void VoidInvoke3Del<in T1, in T2, in T3>(ISql isql, CorrelationID correlationId, T1 t1, T2 t2, T3 t3);
 
     /*----------------------------------------------------------------------------
         %%Function: VoidInvoke
@@ -70,6 +79,30 @@ public class CatSqlDatabase : ICatDatabase
         {
             sql = database.CreateSql(correlationId);
             fun(sql, correlationId, t1, t2);
+        }
+        finally
+        {
+            sql?.Close();
+        }
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VoidInvoke
+        %%Qualified: Catfun.Database.Sql.CatSqlDatabase.VoidInvoke
+    ----------------------------------------------------------------------------*/
+    public static void VoidInvoke<T1, T2, T3>(
+        VoidInvoke3Del<T1, T2, T3> fun,
+        CatSqlDatabase database,
+        CorrelationID correlationId,
+        T1 t1,
+        T2 t2,
+        T3 t3)
+    {
+        ISql? sql = null;
+        try
+        {
+            sql = database.CreateSql(correlationId);
+            fun(sql, correlationId, t1, t2, t3);
         }
         finally
         {

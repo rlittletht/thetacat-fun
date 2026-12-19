@@ -13,4 +13,5 @@ public interface ICatDatabase
     public List<Catfun.Types.Model.Auth.AuthUserEx> GetAuthAndClaimsForEmail(TCore.Logging.CorrelationID correlationId, string email);
     public void UpdatePasswordForUser(TCore.Logging.CorrelationID correlationId, string email, string newPasswordHash);
     public Guid CreateAuthUserForEmailPassword(TCore.Logging.CorrelationID correlationId, string email, string passwordHash);
+    public void SetUserProfile(TCore.Logging.CorrelationID correlationId, Guid userId, string firstName, string lastName);
 }

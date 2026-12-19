@@ -79,4 +79,13 @@ public class Database : ICatDatabase
     {
         return Catfun.Database.Shared.Auth.CreateAuthUserForEmailPassword(m_connection, correlationId, email, passwordHash);
     }
+
+    /*----------------------------------------------------------------------------
+        %%Function: SetUserProfile
+        %%Qualified: Catfun.Database.SQLite.Database.SetUserProfile
+    ----------------------------------------------------------------------------*/
+    public void SetUserProfile(TCore.Logging.CorrelationID correlationId, Guid userId, string firstName, string lastName)
+    {
+        Catfun.Database.Shared.UserProfile.SetUserProfile(m_connection, correlationId, userId, firstName, lastName);
+    }
 }
