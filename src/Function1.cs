@@ -1,7 +1,8 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
-using System.Net;
+using Catfun.Controller.Executors;
+using TCore.Logging;
 
 namespace Catfun;
 
@@ -16,11 +17,18 @@ public class Function1
 
     [Function("Function1")]
     public async Task<HttpResponseData> Run(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req)
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", "post")] HttpRequestData req,
+        FunctionContext context)
     {
         _logger.LogInformation("C# HTTP trigger function processed a request.");
-        HttpResponseData response = req.CreateResponse(HttpStatusCode.OK);
-        await response.WriteStringAsync("Welcome to Azure Functions!");
-        return response;
+        return await Executor.ExecuteGet<string>(
+            req,
+            context,
+            new CorrelationID(),
+            _logger,
+            async _context =>
+            {
+                return "Welcome to Azure Functions!";
+            });
     }
 }
