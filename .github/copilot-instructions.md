@@ -105,6 +105,10 @@ With the exception of wire protocol types, follow the naming conventions outline
 - Use camelCase for local variables and parameters
 - Prefix private fields with an m and an underscore (m_)
 - Use descriptive names that convey the purpose of the variable or method
+- Avoid redundant prefixes in C# filenames (for example, do not add `Cat` when the namespace/folder already provides that context)
+- Generally do not repeat folder names in `.cs` filenames
+- Use a 1:1 mapping between a class and its `.cs` file; class name and filename must match
+- Avoid redundant suffixes like `Queries` for database code; use concise names like `Auth` and `Claims` unless a suffix adds clear meaning
 
 ### Class Properties
 - Data should be stored in private members (m_ prefix) and accessed via public getter and setter methods

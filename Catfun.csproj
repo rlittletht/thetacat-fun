@@ -19,6 +19,7 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="TCore.Exceptions" Version="1.1.1" />
     <PackageReference Include="TCore.Logging" Version="1.5.1" />
+    <PackageReference Include="TCore.SQLiteClient" Version="1.5.5" />
     <PackageReference Include="TCore.SqlClient" Version="1.5.5" />
     <PackageReference Include="TCore.SqlCore" Version="1.4.7" />
   </ItemGroup>

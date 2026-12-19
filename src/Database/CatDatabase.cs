@@ -19,7 +19,7 @@ public static class CatDatabase
     public static ICatDatabase InitializeFromEnvironment(string databaseSource)
     {
         if (databaseSource == "SQLite")
-            return new CatSQLiteDatabase();
+            return new SQLite.Database();
 
         if (databaseSource == "SqlServer")
             return new CatSqlDatabase();

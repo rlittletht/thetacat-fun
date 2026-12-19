@@ -12,6 +12,23 @@ namespace Catfun.Database.Shared;
 ----------------------------------------------------------------------------*/
 public static class CatFunSql
 {
+    public static SqlCommandTextInit s_SelectBase_Auth = new SqlCommandTextInit("SELECT userid, email, password FROM tc_auth");
+    public static SqlCommandTextInit s_SelectBase_Claims = new SqlCommandTextInit("SELECT userid, claim, value FROM tc_claims");
+
+    public static SqlCommandTextInit s_SelectBase_AuthWithClaims =
+        new SqlCommandTextInit(
+            "SELECT $$tc_auth$$.userid, $$tc_auth$$.email, $$tc_auth$$.password, "
+            + "$$tc_claims$$.claim, $$tc_claims$$.value "
+            + "FROM $$#tc_auth$$ "
+            + "LEFT OUTER JOIN $$#tc_claims$$ "
+            + "ON $$tc_auth$$.userid = $$tc_claims$$.userid ",
+            new TableAliases(
+                new Dictionary<string, string>
+                {
+                    { "tc_auth", "AUTH" },
+                    { "tc_claims", "CLAIMS" }
+                }));
+
     /*----------------------------------------------------------------------------
         %%Function: BuildAndExecuteUpdateValuesForId
         %%Qualified: Catfun.Database.Shared.CatFunSql.BuildAndExecuteUpdateValuesForId

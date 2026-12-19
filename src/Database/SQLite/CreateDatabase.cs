@@ -1,0 +1,142 @@
+/*----------------------------------------------------------------------------
+    %%File: CreateDatabase
+----------------------------------------------------------------------------*/
+using Catfun.Controller.FunctionAuthentication;
+using TCore.SQLiteClient;
+using TCore.SqlCore;
+
+namespace Catfun.Database.SQLite;
+
+/*----------------------------------------------------------------------------
+    %%Class: CreateDatabase
+    %%Qualified: Catfun.Database.SQLite.CreateDatabase
+----------------------------------------------------------------------------*/
+public static class CreateDatabase
+{
+    public const string DebugRootEmail = "debug@catfun.local";
+    public const string DebugRootPasswordHash = "$2a$11$LcsP0vNs02sdfwKcIYj7FuKM7BRlB61zxKfzjFxrAhFbNgNZcIeLO";
+
+    /*----------------------------------------------------------------------------
+        %%Function: CreateAuthTable
+        %%Qualified: Catfun.Database.SQLite.CreateDatabase.CreateAuthTable
+
+        Create auth table for local debugging only and seed a well-known debug password.
+    ----------------------------------------------------------------------------*/
+    private static void CreateAuthTable(ISql connection)
+    {
+        connection.ExecuteNonQuery(
+            "CREATE TABLE IF NOT EXISTS tc_auth ("
+            + "email NVARCHAR(128) NOT NULL PRIMARY KEY,"
+            + "password NVARCHAR(128) NOT NULL,"
+            + "userid VARCHAR(36) NOT NULL);");
+
+        SqlCommandTextInit insertAuth = new SqlCommandTextInit(
+            "INSERT OR IGNORE INTO tc_auth (email, password, userid) VALUES (@email, @password, @userid)");
+
+        connection.ExecuteNonQuery(
+            insertAuth,
+            cmd =>
+            {
+                cmd.AddParameterWithValue("@email", DebugRootEmail);
+                cmd.AddParameterWithValue("@password", DebugRootPasswordHash);
+                cmd.AddParameterWithValue("@userid", Database.s_rootUserId);
+            });
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: CreateClaimsTable
+        %%Qualified: Catfun.Database.SQLite.CreateDatabase.CreateClaimsTable
+
+        Create claims table for local debugging only and seed broad debug claims.
+    ----------------------------------------------------------------------------*/
+    private static void CreateClaimsTable(ISql connection)
+    {
+        connection.ExecuteNonQuery(
+            "CREATE TABLE IF NOT EXISTS tc_claims ("
+            + "userid VARCHAR(36) NOT NULL,"
+            + "claim NVARCHAR(128) NOT NULL,"
+            + "value NVARCHAR(512) NULL,"
+            + "PRIMARY KEY('userid','claim'));");
+
+        SqlCommandTextInit insertClaim = new SqlCommandTextInit(
+            "INSERT OR IGNORE INTO tc_claims (userid, claim, value) VALUES (@userid, @claim, @value)");
+
+        connection.ExecuteNonQuery(
+            insertClaim,
+            cmd =>
+            {
+                cmd.AddParameterWithValue("@userid", Database.s_rootUserId);
+                cmd.AddParameterWithValue("@claim", TCoreClaimTypes.AssetAccess);
+                cmd.AddParameterWithValue(
+                    "@value",
+                    string.Join(",", [TCoreClaimTypes.Access_Read, TCoreClaimTypes.Access_Write, TCoreClaimTypes.Access_Create]));
+            });
+
+        connection.ExecuteNonQuery(
+            insertClaim,
+            cmd =>
+            {
+                cmd.AddParameterWithValue("@userid", Database.s_rootUserId);
+                cmd.AddParameterWithValue("@claim", TCoreClaimTypes.UserProfile);
+                cmd.AddParameterWithValue(
+                    "@value",
+                    string.Join(",", [TCoreClaimTypes.Access_Read, TCoreClaimTypes.Access_Write, TCoreClaimTypes.Access_Create]));
+            });
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: CreateOrInitializeDatabase
+        %%Qualified: Catfun.Database.SQLite.CreateDatabase.CreateOrInitializeDatabase
+
+        Initialize local SQLite auth/claims schema for debugging. Do not use in production.
+    ----------------------------------------------------------------------------*/
+    public static ISql CreateOrInitializeDatabase(string databasePath)
+    {
+        TCore.SQLiteClient.SQLite connection = TCore.SQLiteClient.SQLite.OpenConnection($"Data Source={databasePath}");
+        CreateAuthTable(connection);
+        CreateClaimsTable(connection);
+        return connection;
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: IsTableDefined
+        %%Qualified: Catfun.Database.SQLite.CreateDatabase.IsTableDefined
+    ----------------------------------------------------------------------------*/
+    private static bool IsTableDefined(ISql connection, string tableName)
+    {
+        SqlCommandTextInit commandText = new SqlCommandTextInit(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name=@tableName");
+
+        try
+        {
+            string value = connection.TExecuteScalar<string>(
+                commandText,
+                cmd => cmd.AddParameterWithValue("@tableName", tableName));
+
+            return !string.IsNullOrWhiteSpace(value);
+        }
+        catch (SqlExceptionNoResults)
+        {
+            return false;
+        }
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: ConvertDatabaseAsNeeded
+        %%Qualified: Catfun.Database.SQLite.CreateDatabase.ConvertDatabaseAsNeeded
+
+        Ensure required debug-only SQLite auth and claims tables exist for existing local databases.
+    ----------------------------------------------------------------------------*/
+    public static void ConvertDatabaseAsNeeded(ISql connection)
+    {
+        if (!IsTableDefined(connection, "tc_auth"))
+        {
+            CreateAuthTable(connection);
+        }
+
+        if (!IsTableDefined(connection, "tc_claims"))
+        {
+            CreateClaimsTable(connection);
+        }
+    }
+}
