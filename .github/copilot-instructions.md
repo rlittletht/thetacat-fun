@@ -112,6 +112,9 @@ With the exception of wire protocol types, follow the naming conventions outline
 
 ### Class Properties
 - Data should be stored in private members (m_ prefix) and accessed via public getter and setter methods
+- For non-wire classes, do not store mutable state in public fields or auto-properties; use private backing members with guarded public accessors
+- Exception: wire types and model types that directly correspond to wire types may use public properties for serialization and mapping
+- Before finalizing a change, verify each touched class follows this rule
 
 ### Public Types
 - Place all public types in the `Types.Model` or `Types.Wire` as appropriate
@@ -172,3 +175,6 @@ Do not add function headers for single-line implementations (for example, one-li
 - Core dependencies: Microsoft.Azure.Functions.Worker and extensions
 - OpenTelemetry: Configured via `Microsoft.Azure.Functions.Worker.OpenTelemetry`
 - Update packages via `.csproj` and run `dotnet restore`
+
+### SQL Implementation Pattern
+- For SQL provider implementations, use the generic `Invoke` / `VoidInvoke` pattern (as in TriageCat `SqlDatabase.cs`) to route calls to shared implementations and centralize connection lifecycle handling.

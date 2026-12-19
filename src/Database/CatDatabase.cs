@@ -19,10 +19,13 @@ public static class CatDatabase
     public static ICatDatabase InitializeFromEnvironment(string databaseSource)
     {
         if (databaseSource == "SQLite")
-            return new SQLite.Database();
+            return new SQLite.Database(Environment.GetEnvironmentVariable("SQLite.DatabasePath") ?? "catfun.db");
 
         if (databaseSource == "SqlServer")
-            return new CatSqlDatabase();
+            return new CatSqlDatabase(
+                Environment.GetEnvironmentVariable("Sql.Production.ConnectionString")
+                ?? Environment.GetEnvironmentVariable("Sql.Local.ConnectionString")
+                ?? string.Empty);
 
         throw new Exception($"Unknown database source: {databaseSource}");
     }

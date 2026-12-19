@@ -46,3 +46,17 @@ public class TcExcptionInvalidArgument : TcExcption
     public TcExcptionInvalidArgument(Guid crids, string errorMessage) : base(crids, errorMessage) { }
     public TcExcptionInvalidArgument(Guid crids, Exception innerException, string errorMessage) : base(crids, innerException, errorMessage) { }
 }
+
+/*----------------------------------------------------------------------------
+    %%Class: TcExcptionNotInitialized
+    %%Qualified: Catfun.Controller.TcExcptionNotInitialized
+----------------------------------------------------------------------------*/
+public class TcExcptionNotInitialized : TcExcption
+{
+    public TcExcptionNotInitialized() : base(Guid.Empty) { }
+    public TcExcptionNotInitialized(Guid crids) : base(crids) { }
+    public TcExcptionNotInitialized(string errorMessage) : base(errorMessage) { }
+    public TcExcptionNotInitialized(string errorMessage, Exception innerException) : base(errorMessage, innerException) { }
+    public TcExcptionNotInitialized(Guid crids, string errorMessage) : base(crids, errorMessage) { }
+    public TcExcptionNotInitialized(Guid crids, Exception innerException, string errorMessage) : base(crids, innerException, errorMessage) { }
+}

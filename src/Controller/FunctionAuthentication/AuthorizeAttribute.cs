@@ -10,9 +10,22 @@ namespace Catfun.Controller.FunctionAuthentication;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 public class AuthorizeAttribute : Attribute
 {
-    public bool Value { get; }
-    public string[]? RequiredClaims { get; set; }
-    public string[]? RequiredClaimValues { get; set; }
+    private readonly bool m_value;
+    private string[]? m_requiredClaims;
+    private string[]? m_requiredClaimValues;
+
+    public bool Value => m_value;
+    public string[]? RequiredClaims
+    {
+        get { return m_requiredClaims; }
+        set { m_requiredClaims = value; }
+    }
+
+    public string[]? RequiredClaimValues
+    {
+        get { return m_requiredClaimValues; }
+        set { m_requiredClaimValues = value; }
+    }
 
     /*----------------------------------------------------------------------------
         %%Function: AuthorizeAttribute
@@ -20,6 +33,6 @@ public class AuthorizeAttribute : Attribute
     ----------------------------------------------------------------------------*/
     public AuthorizeAttribute(bool value = true)
     {
-        Value = value;
+        m_value = value;
     }
 }
