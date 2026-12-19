@@ -147,6 +147,8 @@ no empty lines.
 If a function/class name includes domain-specific, project-specific, or non-standard terms that a new contributor may not immediately understand, add a brief header description that defines those terms and the function’s intent.
 
 Do not repeatedly define terms that are already common and well-understood throughout this project (for example, `Rex` or `Cat`).
+
+Do not add function headers for single-line implementations (for example, one-line constructors or trivial passthrough methods).
 ## Common Tasks
 
 ### Adding a New Function

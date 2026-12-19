@@ -11,35 +11,11 @@ namespace Catfun.Controller;
 ----------------------------------------------------------------------------*/
 public class TcExcption : TcException
 {
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcption
-        %%Qualified: Catfun.Controller.TcExcption.TcExcption
-    ----------------------------------------------------------------------------*/
     public TcExcption() : base(Guid.Empty) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcption
-        %%Qualified: Catfun.Controller.TcExcption.TcExcption
-    ----------------------------------------------------------------------------*/
     public TcExcption(Guid crids) : base(crids) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcption
-        %%Qualified: Catfun.Controller.TcExcption.TcExcption
-    ----------------------------------------------------------------------------*/
     public TcExcption(string errorMessage) : base(errorMessage) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcption
-        %%Qualified: Catfun.Controller.TcExcption.TcExcption
-    ----------------------------------------------------------------------------*/
     public TcExcption(string errorMessage, Exception innerException) : base(errorMessage, innerException) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcption
-        %%Qualified: Catfun.Controller.TcExcption.TcExcption
-    ----------------------------------------------------------------------------*/
     public TcExcption(Guid crids, string errorMessage) : base(crids, errorMessage) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcption
-        %%Qualified: Catfun.Controller.TcExcption.TcExcption
-    ----------------------------------------------------------------------------*/
     public TcExcption(Guid crids, Exception innerException, string errorMessage) : base(crids, innerException, errorMessage) { }
 }
 
@@ -49,34 +25,24 @@ public class TcExcption : TcException
 ----------------------------------------------------------------------------*/
 public class TcExcptionAuthenticationFailure : TcExcption
 {
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcptionAuthenticationFailure
-        %%Qualified: Catfun.Controller.TcExcptionAuthenticationFailure.TcExcptionAuthenticationFailure
-    ----------------------------------------------------------------------------*/
     public TcExcptionAuthenticationFailure() : base(Guid.Empty) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcptionAuthenticationFailure
-        %%Qualified: Catfun.Controller.TcExcptionAuthenticationFailure.TcExcptionAuthenticationFailure
-    ----------------------------------------------------------------------------*/
     public TcExcptionAuthenticationFailure(Guid crids) : base(crids) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcptionAuthenticationFailure
-        %%Qualified: Catfun.Controller.TcExcptionAuthenticationFailure.TcExcptionAuthenticationFailure
-    ----------------------------------------------------------------------------*/
     public TcExcptionAuthenticationFailure(string errorMessage) : base(errorMessage) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcptionAuthenticationFailure
-        %%Qualified: Catfun.Controller.TcExcptionAuthenticationFailure.TcExcptionAuthenticationFailure
-    ----------------------------------------------------------------------------*/
     public TcExcptionAuthenticationFailure(string errorMessage, Exception innerException) : base(errorMessage, innerException) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcptionAuthenticationFailure
-        %%Qualified: Catfun.Controller.TcExcptionAuthenticationFailure.TcExcptionAuthenticationFailure
-    ----------------------------------------------------------------------------*/
     public TcExcptionAuthenticationFailure(Guid crids, string errorMessage) : base(crids, errorMessage) { }
-    /*----------------------------------------------------------------------------
-        %%Function: TcExcptionAuthenticationFailure
-        %%Qualified: Catfun.Controller.TcExcptionAuthenticationFailure.TcExcptionAuthenticationFailure
-    ----------------------------------------------------------------------------*/
     public TcExcptionAuthenticationFailure(Guid crids, Exception innerException, string errorMessage) : base(crids, innerException, errorMessage) { }
+}
+
+/*----------------------------------------------------------------------------
+    %%Class: TcExcptionInvalidArgument
+    %%Qualified: Catfun.Controller.TcExcptionInvalidArgument
+----------------------------------------------------------------------------*/
+public class TcExcptionInvalidArgument : TcExcption
+{
+    public TcExcptionInvalidArgument() : base(Guid.Empty) { }
+    public TcExcptionInvalidArgument(Guid crids) : base(crids) { }
+    public TcExcptionInvalidArgument(string errorMessage) : base(errorMessage) { }
+    public TcExcptionInvalidArgument(string errorMessage, Exception innerException) : base(errorMessage, innerException) { }
+    public TcExcptionInvalidArgument(Guid crids, string errorMessage) : base(crids, errorMessage) { }
+    public TcExcptionInvalidArgument(Guid crids, Exception innerException, string errorMessage) : base(crids, innerException, errorMessage) { }
 }
