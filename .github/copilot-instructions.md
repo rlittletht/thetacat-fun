@@ -91,7 +91,7 @@ thetacat-fun/
 
 ### Namespace
 - The root namespace for the project is `Catfun`. All other namespaces should follow the pattern `Catfun.SubNamespace`
-- 
+- Each subdirectory in the project (excepting src) should append a SubNamespace
 
 ### Nullable & Implicit Usings
 - Nullable reference types are enabled (`<Nullable>enable</Nullable>`)
@@ -118,7 +118,31 @@ With the exception of wire protocol types, follow the naming conventions outline
 - Wire types should have public properties with camel case naming and should be serializable to JSON
 - Types should provide static methods for creation from the associated wire type (`CreateFromWire(WireType wire)` or `CreateFromModel(ModelType model)`) and a `ToWire()` or `ToModel()` getter for conversion back to the wire type)
 
+### File, Class, and Method headers
+Each file, class, and method implementation should have a header comment:
+```csharp
+    /*----------------------------------------------------------------------------
+        %%Function: <function name>
+        %%Qualified: <fully qualified function name>
+    ----------------------------------------------------------------------------*/
+```
 
+(replace function with class or file as appropriate).  Files have no Qualified field. The header for file should be the first thing in the file.
+
+Example:
+```csharp
+    /*----------------------------------------------------------------------------
+        %%Function: CreateUserAsync
+        %%Qualified: CatFun.Functions.UserFunctions.CreateUserAsync
+
+        Create a new user and return the user ID
+    ----------------------------------------------------------------------------*/
+```
+
+Descriptions should be brief unless the implementation is overly complex and non-obvious.
+
+If the name of the object clearly conveys its purpose, the description should be empty with
+no empty lines.
 ## Common Tasks
 
 ### Adding a New Function

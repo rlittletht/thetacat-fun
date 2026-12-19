@@ -1,3 +1,6 @@
+/*----------------------------------------------------------------------------
+    %%File: Executor
+----------------------------------------------------------------------------*/
 using Catfun.Controller.Extensions;
 using Catfun.Controller.FunctionAuthentication;
 using Microsoft.Azure.Functions.Worker;
@@ -13,12 +16,20 @@ using TCore.Logging;
 
 namespace Catfun.Controller.Executors;
 
+/*----------------------------------------------------------------------------
+    %%Class: Executor
+    %%Qualified: Catfun.Controller.Executors.Executor
+----------------------------------------------------------------------------*/
 public class Executor
 {
     public delegate Task<U> PostExecuteDelegate<T, U>(ExecutorContext context, T? t);
     public delegate Task CustomizeResponseDelegate<TRet>(HttpResponseData response, TRet ret);
     public delegate Task<U> ExecuteGetDelAsync<U>(ExecutorContext context);
 
+    /*----------------------------------------------------------------------------
+        %%Function: BuildResponse
+        %%Qualified: Catfun.Controller.Executors.Executor.BuildResponse
+    ----------------------------------------------------------------------------*/
     public static async Task<HttpResponseData> BuildResponse<TRet>(
         ILogger? logger,
         HttpRequestData req,
@@ -46,6 +57,10 @@ public class Executor
         return response;
     }
 
+    /*----------------------------------------------------------------------------
+        %%Function: GetParamsFromPostBody
+        %%Qualified: Catfun.Controller.Executors.Executor.GetParamsFromPostBody
+    ----------------------------------------------------------------------------*/
     public static async Task<TBody?> GetParamsFromPostBody<TBody>(
         HttpRequestData req,
         CorrelationID crid,
@@ -62,6 +77,10 @@ public class Executor
         return body;
     }
 
+    /*----------------------------------------------------------------------------
+        %%Function: ExecutePost
+        %%Qualified: Catfun.Controller.Executors.Executor.ExecutePost
+    ----------------------------------------------------------------------------*/
     public static async Task<HttpResponseData> ExecutePost<TBody, TRet>(
         HttpRequestData request,
         FunctionContext context,
@@ -105,6 +124,10 @@ public class Executor
         }
     }
 
+    /*----------------------------------------------------------------------------
+        %%Function: ExecuteGet
+        %%Qualified: Catfun.Controller.Executors.Executor.ExecuteGet
+    ----------------------------------------------------------------------------*/
     public static async Task<HttpResponseData> ExecuteGet<TRet>(
         HttpRequestData request,
         FunctionContext context,

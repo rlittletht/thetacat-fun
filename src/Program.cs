@@ -1,3 +1,6 @@
+/*----------------------------------------------------------------------------
+    %%File: Program
+----------------------------------------------------------------------------*/
 using Azure.Monitor.OpenTelemetry.Exporter;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;

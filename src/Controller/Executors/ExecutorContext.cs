@@ -1,3 +1,6 @@
+/*----------------------------------------------------------------------------
+    %%File: ExecutorContext
+----------------------------------------------------------------------------*/
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
@@ -7,6 +10,10 @@ using TCore.Logging;
 
 namespace Catfun.Controller.Executors;
 
+/*----------------------------------------------------------------------------
+    %%Class: ExecutorContext
+    %%Qualified: Catfun.Controller.Executors.ExecutorContext
+----------------------------------------------------------------------------*/
 public class ExecutorContext
 {
     public HttpRequestData Request { get; init; }
@@ -16,6 +23,10 @@ public class ExecutorContext
     public ImmutableList<Claim> Claims { get; init; }
     public Guid? UserId { get; init; }
 
+    /*----------------------------------------------------------------------------
+        %%Function: ExecutorContext
+        %%Qualified: Catfun.Controller.Executors.ExecutorContext.ExecutorContext
+    ----------------------------------------------------------------------------*/
     public ExecutorContext(
         HttpRequestData request,
         FunctionContext functionContext,
