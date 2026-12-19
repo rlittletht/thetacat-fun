@@ -6,15 +6,17 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenTelemetry;
 
-var builder = FunctionsApplication.CreateBuilder(args);
-
-builder.ConfigureFunctionsWebApplication();
+IHostBuilder hostBuilder = new HostBuilder()
+    .ConfigureFunctionsWorkerDefaults();
 
 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHTS_CONNECTION_STRING")))
 {
-    builder.Services.AddOpenTelemetry()
+    hostBuilder.ConfigureServices(services =>
+    {
+        services.AddOpenTelemetry()
         .UseFunctionsWorkerDefaults()
         .UseAzureMonitorExporter();
+    });
 }
 
-builder.Build().Run();
+hostBuilder.Build().Run();

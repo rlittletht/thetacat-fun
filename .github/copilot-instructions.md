@@ -37,11 +37,12 @@ dotnet run
 ## Project Structure
 
 ```
-fun/
-├── Program.cs          # Application startup and dependency injection setup
-├── Function1.cs        # HTTP-triggered Azure Function (template)
+thetacat-fun/
+├── src/
+│   ├── Program.cs      # Application startup and dependency injection setup
+│   ├── Function1.cs    # HTTP-triggered Azure Function (template)
+|── CatFun.csproj       # Project file with framework/package references
 ├── host.json           # Azure Functions host configuration (OpenTelemetry enabled)
-├── fun.csproj          # Project file with framework/package references
 ├── Properties/         # Configuration and launch settings
 ├── bin/                # Build output
 └── obj/                # Build artifacts
@@ -51,8 +52,8 @@ fun/
 
 ### Azure Functions Workers v4
 - Uses the newer isolated worker model (not in-process)
-- Entry point: `Program.cs` with `FunctionsApplication.CreateBuilder()`
-- Leverages ASP.NET Core integration for HTTP triggers
+- Entry point: `src/Program.cs`, using `HostBuilder` and `ConfigureFunctionsWorkerDefaults()`
+- Uses `HttpRequestData` and `HttpResponseData` for HTTP trigger functions
 
 ### OpenTelemetry & Monitoring
 - Application Insights integration enabled when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set
@@ -66,14 +67,20 @@ fun/
 
 ## Code Conventions
 
+### C# Style
+- Use the same C# coding conventions as the TriageCat Azure Functions project
+- Do not use `var`; declare variables with explicit types
+- Prefer explicit, descriptive types and names
+- Keep one focused change at a time
+
 ### Function Structure
 - Each function is a public class with a method decorated with `[Function("FunctionName")]`
 - Use dependency injection for logger and other services via constructor
-- HTTP functions should return `IActionResult` for ASP.NET Core compatibility
+- HTTP functions should return `HttpResponseData` or `Task<HttpResponseData>` for isolated-worker compatibility
 - Use `ILogger<T>` for structured logging
 
 ### Namespace
-- Functions are in the `fun` namespace
+- Functions are in the `Catfun` namespace
 
 ### Nullable & Implicit Usings
 - Nullable reference types are enabled (`<Nullable>enable</Nullable>`)
@@ -83,12 +90,12 @@ fun/
 ## Common Tasks
 
 ### Adding a New Function
-1. Create a new `.cs` file in the `fun` directory
+1. Create a new `.cs` file in the `src` directory
 2. Use the same pattern as `Function1.cs`:
    - Inject `ILogger<YourFunctionName>` via constructor
    - Add `[Function("YourFunctionName")]` attribute
    - Implement HTTP trigger with appropriate triggers and authorization
-   - Return `IActionResult` for responses
+   - Return `HttpResponseData` or `Task<HttpResponseData>` for responses
 
 ### Environment Configuration
 - Local settings: Use `local.settings.json` (not committed to repo)
