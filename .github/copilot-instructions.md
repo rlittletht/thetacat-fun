@@ -143,6 +143,10 @@ Descriptions should be brief unless the implementation is overly complex and non
 
 If the name of the object clearly conveys its purpose, the description should be empty with
 no empty lines.
+
+If a function/class name includes domain-specific, project-specific, or non-standard terms that a new contributor may not immediately understand, add a brief header description that defines those terms and the function’s intent.
+
+Do not repeatedly define terms that are already common and well-understood throughout this project (for example, `Rex` or `Cat`).
 ## Common Tasks
 
 ### Adding a New Function
