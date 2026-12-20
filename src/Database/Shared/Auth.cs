@@ -26,7 +26,7 @@ public static class Auth
         string passwordHash)
     {
         SqlCommandTextInit commandText = new SqlCommandTextInit(
-            "INSERT INTO tc_auth (userid, email, password) VALUES (@userid, @email, @password)");
+            "INSERT INTO tcat_auth (userid, email, password) VALUES (@userid, @email, @password)");
 
         sql.ExecuteNonQuery(
             commandText,
@@ -48,7 +48,7 @@ public static class Auth
         string email)
     {
         SqlSelect select = new SqlSelect(CatFunSql.s_SelectBase_AuthWithClaims);
-        select.Where.Add("$$tc_auth$$.email = @email", SqlWhere.Op.And);
+        select.Where.Add("$$tcat_auth$$.email = @email", SqlWhere.Op.And);
 
         List<AuthUserEx> rows =
             sql.ExecuteDelegatedQuery(
@@ -80,7 +80,7 @@ public static class Auth
     public static AuthUserEx GetAuthInfoFromUser(ISql sql, CorrelationID crid, Guid userId)
     {
         SqlSelect select = new SqlSelect(CatFunSql.s_SelectBase_AuthWithClaims);
-        select.Where.Add("$$tc_auth$$.userid = @userId", SqlWhere.Op.And);
+        select.Where.Add("$$tcat_auth$$.userid = @userId", SqlWhere.Op.And);
 
         AuthUserEx authUser = sql.ExecuteDelegatedQuery<AuthUserEx>(
             crid,
@@ -107,7 +107,7 @@ public static class Auth
     public static void UpdatePasswordForUser(ISql sql, CorrelationID crid, string email, string newPasswordHash)
     {
         sql.ExecuteNonQuery(
-            "UPDATE tc_auth SET password = @newPasswordHash WHERE email = @email",
+            "UPDATE tcat_auth SET password = @newPasswordHash WHERE email = @email",
             cmd =>
             {
                 cmd.AddParameterWithValue("@newPasswordHash", newPasswordHash);

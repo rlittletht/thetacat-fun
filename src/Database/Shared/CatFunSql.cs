@@ -12,24 +12,24 @@ namespace Catfun.Database.Shared;
 ----------------------------------------------------------------------------*/
 public static class CatFunSql
 {
-    public static SqlCommandTextInit s_SelectBase_Auth = new SqlCommandTextInit("SELECT userid, email, password FROM tc_auth");
-    public static SqlCommandTextInit s_SelectBase_Claims = new SqlCommandTextInit("SELECT userid, claim, value FROM tc_claims");
+    public static SqlCommandTextInit s_SelectBase_Auth = new SqlCommandTextInit("SELECT userid, email, password FROM tcat_auth");
+    public static SqlCommandTextInit s_SelectBase_Claims = new SqlCommandTextInit("SELECT userid, claim, value FROM tcat_claims");
 
     public static SqlCommandTextInit s_SelectBase_AuthWithClaims =
         new SqlCommandTextInit(
-            "SELECT $$tc_auth$$.userid, $$tc_auth$$.email, $$tc_auth$$.password, "
-            + "$$tc_claims$$.claim, $$tc_claims$$.value, $$tc_userprofile$$.firstname, $$tc_userprofile$$.lastname "
-            + "FROM $$#tc_auth$$ "
-            + "LEFT OUTER JOIN $$#tc_userprofile$$ "
-            + "ON $$tc_auth$$.userid = $$tc_userprofile$$.id "
-            + "LEFT OUTER JOIN $$#tc_claims$$ "
-            + "ON $$tc_auth$$.userid = $$tc_claims$$.userid ",
+            "SELECT $$tcat_auth$$.userid, $$tcat_auth$$.email, $$tcat_auth$$.password, "
+            + "$$tcat_claims$$.claim, $$tcat_claims$$.value, $$tcat_userprofile$$.firstname, $$tcat_userprofile$$.lastname "
+            + "FROM $$#tcat_auth$$ "
+            + "LEFT OUTER JOIN $$#tcat_userprofile$$ "
+            + "ON $$tcat_auth$$.userid = $$tcat_userprofile$$.id "
+            + "LEFT OUTER JOIN $$#tcat_claims$$ "
+            + "ON $$tcat_auth$$.userid = $$tcat_claims$$.userid ",
             new TableAliases(
                 new Dictionary<string, string>
                 {
-                    { "tc_auth", "AUTH" },
-                    { "tc_claims", "CLAIMS" },
-                    { "tc_userprofile", "PROFILE" }
+                    { "tcat_auth", "AUTH" },
+                    { "tcat_claims", "CLAIMS" },
+                    { "tcat_userprofile", "PROFILE" }
                 }));
 
     /*----------------------------------------------------------------------------
