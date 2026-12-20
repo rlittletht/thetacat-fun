@@ -14,6 +14,12 @@ namespace Catfun.Database.Shared;
 ----------------------------------------------------------------------------*/
 public static class Auth
 {
+    public static SqlCommandTextInit s_SelectBase_Auth =
+        new SqlCommandTextInit("SELECT userid, email, password FROM tcat_auth");
+
+    public static SqlCommandTextInit s_SelectBase_Claims =
+        new SqlCommandTextInit("SELECT userid, claim, value FROM tcat_claims");
+
     /*----------------------------------------------------------------------------
         %%Function: InsertNewAuthUser
         %%Qualified: Catfun.Database.Shared.Auth.InsertNewAuthUser

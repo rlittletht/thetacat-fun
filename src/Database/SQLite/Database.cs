@@ -12,7 +12,8 @@ namespace Catfun.Database.SQLite;
 ----------------------------------------------------------------------------*/
 public class Database : ICatDatabase
 {
-    public static readonly Guid s_rootUserId = Guid.Parse("F46381A2-66ED-EF11-83FA-C45AB1ABAF7D");
+    // this is the local debugging default userid
+    public static readonly Guid s_rootUserId = Guid.Parse("00000001-0001-0001-0001-000000000001");
 
     private readonly ISql m_connection;
 

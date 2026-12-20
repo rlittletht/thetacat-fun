@@ -54,18 +54,20 @@ public static class CreateDatabase
         connection.ExecuteNonQuery(
             "CREATE TABLE IF NOT EXISTS tcat_claims ("
             + "userid VARCHAR(36) NOT NULL,"
+            + "catalogid VARCHAR(36) NOT NULL,"
             + "claim NVARCHAR(128) NOT NULL,"
             + "value NVARCHAR(512) NULL,"
             + "PRIMARY KEY('userid','claim'));");
 
         SqlCommandTextInit insertClaim = new SqlCommandTextInit(
-            "INSERT OR IGNORE INTO tcat_claims (userid, claim, value) VALUES (@userid, @claim, @value)");
+            "INSERT OR IGNORE INTO tcat_claims (userid, catalogid, claim, value) VALUES (@userid, @catalogid, @claim, @value)");
 
         connection.ExecuteNonQuery(
             insertClaim,
             cmd =>
             {
                 cmd.AddParameterWithValue("@userid", Database.s_rootUserId);
+                cmd.AddParameterWithValue("@catalogid", "default-catalog");
                 cmd.AddParameterWithValue("@claim", TCoreClaimTypes.AssetAccess);
                 cmd.AddParameterWithValue(
                     "@value",
