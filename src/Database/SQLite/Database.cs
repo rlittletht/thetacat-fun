@@ -46,21 +46,21 @@ public class Database : ICatDatabase
     }
 
     /*----------------------------------------------------------------------------
-        %%Function: GetAuthInfoFromUser
-        %%Qualified: Catfun.Database.SQLite.Database.GetAuthInfoFromUser
+        %%Function: GetAuthInfoFromUserAndCatalog
+        %%Qualified: Catfun.Database.SQLite.Database.GetAuthInfoFromUserAndCatalog
     ----------------------------------------------------------------------------*/
-    public AuthUserEx GetAuthInfoFromUser(TCore.Logging.CorrelationID correlationId, Guid userId)
+    public List<AuthUserEx> GetAuthInfoFromUserAndCatalog(TCore.Logging.CorrelationID correlationId, Guid userId, Guid? catalogId)
     {
-        return Catfun.Database.Shared.Auth.GetAuthInfoFromUser(m_connection, correlationId, userId);
+        return Catfun.Database.Shared.Auth.GetAuthInfoFromUserAndCatalog(m_connection, correlationId, userId, catalogId);
     }
 
     /*----------------------------------------------------------------------------
-        %%Function: GetAuthAndClaimsForEmail
-        %%Qualified: Catfun.Database.SQLite.Database.GetAuthAndClaimsForEmail
+        %%Function: GetAuthAndClaimsForEmailAndCatalog
+        %%Qualified: Catfun.Database.SQLite.Database.GetAuthAndClaimsForEmailAndCatalog
     ----------------------------------------------------------------------------*/
-    public List<AuthUserEx> GetAuthAndClaimsForEmail(TCore.Logging.CorrelationID correlationId, string email)
+    public List<AuthUserEx> GetAuthAndClaimsForEmailAndCatalog(TCore.Logging.CorrelationID correlationId, string email, Guid? catalogId)
     {
-        return Catfun.Database.Shared.Auth.GetAuthAndClaimsForEmail(m_connection, correlationId, email);
+        return Catfun.Database.Shared.Auth.GetAuthAndClaimsForEmailAndCatalog(m_connection, correlationId, email, catalogId);
     }
 
     /*----------------------------------------------------------------------------

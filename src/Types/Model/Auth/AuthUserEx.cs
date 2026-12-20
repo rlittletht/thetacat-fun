@@ -15,4 +15,7 @@ public class AuthUserEx
     public string DisplayName { get; set; } = string.Empty;
     public string? Claim { get; set; }
     public string? ClaimValue { get; set; }
+    public Guid? CatalogId { get; set; }
+    public string? CatalogName { get; set; }
+    public string? CatalogDescription { get; set; }
 }

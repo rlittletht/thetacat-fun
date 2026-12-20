@@ -34,8 +34,8 @@ public class CatSqlDatabase : ICatDatabase
         return new LocalSqlHolder(null, correlationId, m_connectionString);
     }
 
-    public List<AuthUserEx> GetAuthAndClaimsForEmail(CorrelationID correlationId, string email) =>
-        Invoke(Catfun.Database.Shared.Auth.GetAuthAndClaimsForEmail, this, correlationId, email);
+    public List<AuthUserEx> GetAuthAndClaimsForEmailAndCatalog(CorrelationID correlationId, string email, Guid? catalogId) =>
+        Invoke(Catfun.Database.Shared.Auth.GetAuthAndClaimsForEmailAndCatalog, this, correlationId, email, catalogId);
 
     public void UpdatePasswordForUser(CorrelationID correlationId, string email, string newPasswordHash) =>
         VoidInvoke(Catfun.Database.Shared.Auth.UpdatePasswordForUser, this, correlationId, email, newPasswordHash);
@@ -43,8 +43,8 @@ public class CatSqlDatabase : ICatDatabase
     public Guid CreateAuthUserForEmailPassword(CorrelationID correlationId, string email, string passwordHash) =>
         Invoke(Catfun.Database.Shared.Auth.CreateAuthUserForEmailPassword, this, correlationId, email, passwordHash);
 
-    public AuthUserEx GetAuthInfoFromUser(CorrelationID correlationId, Guid userId) =>
-        Invoke(Catfun.Database.Shared.Auth.GetAuthInfoFromUser, this, correlationId, userId);
+    public List<AuthUserEx> GetAuthInfoFromUserAndCatalog(CorrelationID correlationId, Guid userId, Guid? catalogId) =>
+        Invoke(Catfun.Database.Shared.Auth.GetAuthInfoFromUserAndCatalog, this, correlationId, userId, catalogId);
 
     public void SetUserProfile(CorrelationID correlationId, Guid userId, string firstName, string lastName) =>
         VoidInvoke(Catfun.Database.Shared.UserProfile.SetUserProfile, this, correlationId, userId, firstName, lastName);
