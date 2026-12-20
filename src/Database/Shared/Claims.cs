@@ -13,19 +13,19 @@ namespace Catfun.Database.Shared;
 public static class Claims
 {
     public static SqlCommandTextInit s_insertUserClaim =
-        new SqlCommandTextInit("INSERT INTO tc_claims (userid, claim, value) VALUES (@userid, @claim, @value)");
+        new SqlCommandTextInit("INSERT INTO tcat_claims (userid, claim, value) VALUES (@userid, @claim, @value)");
 
     public static SqlCommandTextInit s_deleteUserClaim =
-        new SqlCommandTextInit("DELETE FROM tc_claims WHERE userid=@userid AND claim=@claim");
+        new SqlCommandTextInit("DELETE FROM tcat_claims WHERE userid=@userid AND claim=@claim");
 
     private static TableAliases s_aliases = new TableAliases(
         new Dictionary<string, string>
         {
-            { "tc_claims", "CLM" }
+            { "tcat_claims", "CLM" }
         });
 
     public static SqlCommandTextInit s_queryClaims = new SqlCommandTextInit(
-        "SELECT $$tc_claims$$.value FROM $$#tc_claims$$",
+        "SELECT $$tcat_claims$$.value FROM $$#tcat_claims$$",
         s_aliases);
 
     /*----------------------------------------------------------------------------
@@ -93,8 +93,8 @@ public static class Claims
         try
         {
             SqlSelect select = new SqlSelect(s_queryClaims);
-            select.Where.Add("$$tc_claims$$.userid = @userid", SqlWhere.Op.And);
-            select.Where.Add("$$tc_claims$$.claim = @claim", SqlWhere.Op.And);
+            select.Where.Add("$$tcat_claims$$.userid = @userid", SqlWhere.Op.And);
+            select.Where.Add("$$tcat_claims$$.claim = @claim", SqlWhere.Op.And);
 
             return sql.TExecuteScalar<string>(
                 select.ToCommandTextInit(),

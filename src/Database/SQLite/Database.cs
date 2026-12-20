@@ -12,7 +12,8 @@ namespace Catfun.Database.SQLite;
 ----------------------------------------------------------------------------*/
 public class Database : ICatDatabase
 {
-    public static readonly Guid s_rootUserId = Guid.Parse("F46381A2-66ED-EF11-83FA-C45AB1ABAF7D");
+    // this is the local debugging default userid
+    public static readonly Guid s_rootUserId = Guid.Parse("00000001-0001-0001-0001-000000000001");
 
     private readonly ISql m_connection;
 
@@ -45,21 +46,21 @@ public class Database : ICatDatabase
     }
 
     /*----------------------------------------------------------------------------
-        %%Function: GetAuthInfoFromUser
-        %%Qualified: Catfun.Database.SQLite.Database.GetAuthInfoFromUser
+        %%Function: GetAuthInfoFromUserAndCatalog
+        %%Qualified: Catfun.Database.SQLite.Database.GetAuthInfoFromUserAndCatalog
     ----------------------------------------------------------------------------*/
-    public AuthUserEx GetAuthInfoFromUser(TCore.Logging.CorrelationID correlationId, Guid userId)
+    public List<AuthUserEx> GetAuthInfoFromUserAndCatalog(TCore.Logging.CorrelationID correlationId, Guid userId, Guid? catalogId)
     {
-        return Catfun.Database.Shared.Auth.GetAuthInfoFromUser(m_connection, correlationId, userId);
+        return Catfun.Database.Shared.Auth.GetAuthInfoFromUserAndCatalog(m_connection, correlationId, userId, catalogId);
     }
 
     /*----------------------------------------------------------------------------
-        %%Function: GetAuthAndClaimsForEmail
-        %%Qualified: Catfun.Database.SQLite.Database.GetAuthAndClaimsForEmail
+        %%Function: GetAuthAndClaimsForEmailAndCatalog
+        %%Qualified: Catfun.Database.SQLite.Database.GetAuthAndClaimsForEmailAndCatalog
     ----------------------------------------------------------------------------*/
-    public List<AuthUserEx> GetAuthAndClaimsForEmail(TCore.Logging.CorrelationID correlationId, string email)
+    public List<AuthUserEx> GetAuthAndClaimsForEmailAndCatalog(TCore.Logging.CorrelationID correlationId, string email, Guid? catalogId)
     {
-        return Catfun.Database.Shared.Auth.GetAuthAndClaimsForEmail(m_connection, correlationId, email);
+        return Catfun.Database.Shared.Auth.GetAuthAndClaimsForEmailAndCatalog(m_connection, correlationId, email, catalogId);
     }
 
     /*----------------------------------------------------------------------------

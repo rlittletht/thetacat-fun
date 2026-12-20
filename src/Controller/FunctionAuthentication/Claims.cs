@@ -72,6 +72,20 @@ public static class Claims
     }
 
     /*----------------------------------------------------------------------------
+        %%Function: GetCatalogIdFromClaims
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.GetCatalogIdFromClaims
+    ----------------------------------------------------------------------------*/
+    public static Guid? GetCatalogIdFromClaims(IEnumerable<Claim>? claims)
+    {
+        string? catalogId = Claims.GetFirstMatchingClaimValue(claims, TCoreClaimTypes.CatalogId);
+
+        if (!Guid.TryParse(catalogId, out Guid parsedId))
+            return null;
+
+        return parsedId;
+    }
+
+    /*----------------------------------------------------------------------------
         %%Function: DoesClaimContain
         %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.DoesClaimContain
     ----------------------------------------------------------------------------*/
@@ -90,6 +104,131 @@ public static class Claims
         }
 
         return false;
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyAccess(
+        IReadOnlyCollection<Claim>? claimsProvided,
+        Guid id,
+        string claimTypeForId,
+        string claimTypeForAccess,
+        string claimCheck)
+    {
+        if (claimsProvided == null)
+            throw new Catfun.Controller.TcExcptionAuthenticationFailure("no claims provided");
+
+        List<Claim> claims = new List<Claim>(claimsProvided);
+        // there can be only one catalogId that we have catalog claims for
+        Guid myId = Guid.Parse(Claims.GetFirstMatchingClaimValue(claims, claimTypeForId));
+
+        if (myId == id)
+        {
+            if (!Claims.DoesClaimContain(claims, claimTypeForAccess, claimCheck))
+                throw new Catfun.Controller.TcExcptionAuthenticationFailure($"no access to {claimCheck} for this catalog");
+
+            return;
+        }
+
+        throw new Catfun.Controller.TcExcptionAuthenticationFailure($"not authenticated for this catalog");
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyCatalogWriteAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyCatalogWriteAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyCatalogWriteAccess(IReadOnlyCollection<Claim>? claims, Guid catalogId)
+    {
+        VerifyAccess(
+            claims,
+            catalogId,
+            TCoreClaimTypes.CatalogId,
+            TCoreClaimTypes.CatalogAccess,
+            TCoreClaimTypes.Access_Write);
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyCatalogWriteAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyCatalogWriteAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyCatalogWriteAccess(IReadOnlyCollection<Claim>? claims, string catalogId, out Guid parsedId)
+    {
+        parsedId = Guid.Parse(catalogId);
+        VerifyCatalogWriteAccess(claims, parsedId);
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyCatalogReadAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyCatalogReadAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyCatalogReadAccess(IReadOnlyCollection<Claim>? claims, Guid catalogId)
+    {
+        VerifyAccess(
+            claims,
+            catalogId,
+            TCoreClaimTypes.CatalogId,
+            TCoreClaimTypes.CatalogAccess,
+            TCoreClaimTypes.Access_Read);
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyCatalogReadAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyCatalogReadAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyCatalogReadAccess(IReadOnlyCollection<Claim>? claims, string catalogId, out Guid parsedId)
+    {
+        parsedId = Guid.Parse(catalogId);
+        VerifyCatalogReadAccess(claims, parsedId);
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyCatalogMediaWriteAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyCatalogMediaWriteAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyCatalogMediaWriteAccess(IReadOnlyCollection<Claim>? claims, Guid catalogId)
+    {
+        VerifyAccess(
+            claims,
+            catalogId,
+            TCoreClaimTypes.CatalogId,
+            TCoreClaimTypes.CatalogMediaAccess,
+            TCoreClaimTypes.Access_Write);
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyCatalogMediaWriteAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyCatalogMediaWriteAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyCatalogMediaWriteAccess(IReadOnlyCollection<Claim>? claims, string catalogId, out Guid parsedId)
+    {
+        parsedId = Guid.Parse(catalogId);
+        VerifyCatalogMediaWriteAccess(claims, parsedId);
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyCatalogMediaReadAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyCatalogMediaReadAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyCatalogMediaReadAccess(IReadOnlyCollection<Claim>? claims, Guid catalogId)
+    {
+        VerifyAccess(
+            claims,
+            catalogId,
+            TCoreClaimTypes.CatalogId,
+            TCoreClaimTypes.CatalogMediaAccess,
+            TCoreClaimTypes.Access_Read);
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: VerifyCatalogMediaReadAccess
+        %%Qualified: Catfun.Controller.FunctionAuthentication.Claims.VerifyCatalogMediaReadAccess
+    ----------------------------------------------------------------------------*/
+    public static void VerifyCatalogMediaReadAccess(IReadOnlyCollection<Claim>? claims, string catalogId, out Guid parsedId)
+    {
+        parsedId = Guid.Parse(catalogId);
+        VerifyCatalogMediaReadAccess(claims, parsedId);
     }
 
     /*----------------------------------------------------------------------------

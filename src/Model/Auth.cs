@@ -1,6 +1,7 @@
 /*----------------------------------------------------------------------------
     %%File: Auth
 ----------------------------------------------------------------------------*/
+
 using Catfun.Controller.FunctionAuthentication;
 using Catfun.Types.Model.Auth;
 using Catfun.Types.Wire;
@@ -9,7 +10,10 @@ using System.Collections.Immutable;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
+using Catfun.Controller;
+using Catfun.Types.Wire.Catalog;
 using TCore.Logging;
+using TCore.SqlCore;
 
 namespace Catfun.Model;
 
@@ -23,6 +27,26 @@ public static class Auth
     public static string Issuer { get; set; } = string.Empty;
     public static string Audience { get; set; } = string.Empty;
 
+
+    /*----------------------------------------------------------------------------
+        %%Function: MakeCatalogItemFromAuthUserEx
+        %%Qualified: Catfun.Model.Auth.MakeCatalogItemFromAuthUserEx
+    ----------------------------------------------------------------------------*/
+    static CatalogItem? MakeCatalogItemFromAuthUserEx(AuthUserEx authUserEx)
+    {
+        if (authUserEx.CatalogId == null)
+            return null;
+
+        return
+            new CatalogItem()
+            {
+                id = authUserEx.CatalogId!.ToString()!,
+                name = authUserEx.CatalogName!,
+                description = authUserEx.CatalogDescription!,
+            };
+    }
+
+
     /*----------------------------------------------------------------------------
         %%Function: BuildLoginResult
         %%Qualified: Catfun.Model.Auth.BuildLoginResult
@@ -30,26 +54,158 @@ public static class Auth
     private static LoginResult BuildLoginResult(IReadOnlyCollection<Claim> claims, AuthUserEx authUser)
     {
         return new LoginResult
-        {
-            email = authUser.Email,
-            displayName = authUser.DisplayName,
-            userId = authUser.UserId.ToString(),
-            showDatabaseRepair = false,
-            allowResetPassword = false
-        };
+               {
+                   email = authUser.Email,
+                   displayName = authUser.DisplayName,
+                   userId = authUser.UserId.ToString(),
+                   showDatabaseRepair = Claims.DoesClaimContain(claims, TCoreClaimTypes.DatabaseRepair, TCoreClaimTypes.ClaimPresent),
+                   allowResetPassword = Claims.DoesClaimContain(claims, TCoreClaimTypes.ResetPassword, TCoreClaimTypes.ClaimPresent),
+                   catalog = MakeCatalogItemFromAuthUserEx(authUser),
+                   catalogs = null
+               };
     }
 
     /*----------------------------------------------------------------------------
         %%Function: GetAuthInfoFromUser
         %%Qualified: Catfun.Model.Auth.GetAuthInfoFromUser
+
+        get the information for the currently authenticated user.
+
+        if anything is stale (i.e. catalog matches changed, expired, etc, return
+        null and we will return unauthorized)
     ----------------------------------------------------------------------------*/
     public static LoginResult GetAuthInfoFromUser(
         CorrelationID correlationId,
         Guid userId,
         ImmutableList<Claim> claims)
     {
-        AuthUserEx authUser = Session.Database.GetAuthInfoFromUser(correlationId, userId);
-        return BuildLoginResult(claims, authUser);
+        try
+        {
+            Guid? catalogId = Claims.GetCatalogIdFromClaims(claims);
+            if (catalogId == null)
+                throw new TcExcptionAuthenticationFailure(correlationId, $"Catalog ID not found in claims.");
+
+            List<AuthUserEx> authUserAndClaims = Session.Database.GetAuthInfoFromUserAndCatalog(correlationId, userId, catalogId!);
+
+            Tuple<AuthUserEx, List<Claim>?, List<CatalogItem>?> authAndClaimsOrCatalogs = BuildAndPrimaryAuthAndClaimsListOrCatalogList(authUserAndClaims);
+            AuthUserEx primaryAuth = authAndClaimsOrCatalogs.Item1;
+            List<Claim>? claimList = authAndClaimsOrCatalogs.Item2;
+            List<CatalogItem>? catalogs = authAndClaimsOrCatalogs.Item3;
+
+            if (catalogs != null)
+                throw new TcExcptionAuthenticationFailure(correlationId, $"could not authenticate user with claimed catalog id");
+
+            return BuildLoginResult(claims, primaryAuth);
+        }
+        catch (SqlExceptionNoResults exc)
+        {
+            throw new TcExcptionAuthenticationFailure(correlationId, $"no matching results for claimed user and catalog.");
+        }
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: BuildAndPrimaryAuthAndClaimsListOrCatalogList
+        %%Qualified: Catfun.Model.Auth.BuildAndPrimaryAuthAndClaimsListOrCatalogList
+
+        Given all the auth and claims, return the primary auth user and either
+        the list of claims (if there is exactly one catalog matching), or the list
+        of catalogs that the user needs to choose from
+    ----------------------------------------------------------------------------*/
+    private static Tuple<AuthUserEx, List<Claim>?, List<CatalogItem>?> BuildAndPrimaryAuthAndClaimsListOrCatalogList(List<AuthUserEx> authAndClaims)
+    {
+        AuthUserEx primaryAuth = authAndClaims[0];
+
+        Dictionary<Guid, Tuple<CatalogItem, List<Claim>>> catalogsAndClaims = new();
+
+        foreach (AuthUserEx authUser in authAndClaims)
+        {
+            // the primary auth has to have a real catalog, if we can
+            if (primaryAuth.CatalogId == TCoreClaimTypes.s_rootCatalogId && authUser.CatalogId != TCoreClaimTypes.s_rootCatalogId)
+                primaryAuth = authUser;
+
+            if (!catalogsAndClaims.ContainsKey(authUser.CatalogId!.Value))
+            {
+                catalogsAndClaims.Add(
+                    authUser.CatalogId.Value,
+                    new Tuple<CatalogItem, List<Claim>>(
+                        new CatalogItem()
+                        {
+                            name = authUser.CatalogName!,
+                            description = authUser.CatalogDescription!,
+                            id = authUser.CatalogId.Value.ToString()
+                        },
+                        new List<Claim>()));
+            }
+
+            if (authUser.Claim == null)
+                continue;
+
+            List<Claim> thisClaims = catalogsAndClaims[authUser.CatalogId!.Value].Item2;
+
+            if (authUser.ClaimValue != null && authUser.ClaimValue.Contains(','))
+            {
+                string[] values = authUser.ClaimValue.Split(",", StringSplitOptions.TrimEntries);
+                foreach (string value in values)
+                {
+                    thisClaims.Add(new Claim(authUser.Claim, value));
+                }
+            }
+            else
+            {
+                thisClaims.Add(new Claim(authUser.Claim, authUser.ClaimValue ?? string.Empty));
+            }
+        }
+
+        int countWithoutRoot = catalogsAndClaims.Count;
+
+        if (catalogsAndClaims.ContainsKey(TCoreClaimTypes.s_rootCatalogId))
+            countWithoutRoot--;
+
+        // if we don't have exactly 1 catalog (not including the root), then we have
+        // to make the user choose the catalog
+
+        if (countWithoutRoot != 1)
+        {
+            // we have to return the list of catalogs so the user can choose.
+            // DO NOT setup a security token! we don't know what claims to setup
+            List<CatalogItem> catalogs = new();
+
+            foreach (Tuple<CatalogItem, List<Claim>> catalogInfo in catalogsAndClaims.Values)
+            {
+                // don't include the root catalog id
+                Guid catalogId = Guid.Parse(catalogInfo.Item1.id);
+                if (catalogId != TCoreClaimTypes.s_rootCatalogId)
+                    catalogs.Add(catalogInfo.Item1);
+            }
+
+            return new Tuple<AuthUserEx, List<Claim>?, List<CatalogItem>?>(primaryAuth, null, catalogs);
+        }
+
+        List<Claim> claimList;
+
+        // if we have a catalog that's not the root catalog, then we will start with those claims
+        if (primaryAuth.CatalogId != TCoreClaimTypes.s_rootCatalogId && primaryAuth.CatalogId != null)
+        {
+            claimList = catalogsAndClaims[primaryAuth.CatalogId!.Value].Item2;
+            claimList.Add(new Claim(TCoreClaimTypes.CatalogId, primaryAuth.CatalogId!.ToString()!));
+        }
+        else
+        {
+            // otherwise, we will start with an empty claim list
+            claimList = new();
+        }
+
+        claimList.Add(new Claim(ClaimTypes.Name, primaryAuth.DisplayName));
+        claimList.Add(new Claim(ClaimTypes.Email, primaryAuth.Email));
+        claimList.Add(new Claim(ClaimTypes.NameIdentifier, primaryAuth.UserId.ToString()));
+
+        if (catalogsAndClaims.ContainsKey(TCoreClaimTypes.s_rootCatalogId))
+        {
+            // we have "root" claims -- these get promoted to just claims
+            claimList.AddRange(catalogsAndClaims[TCoreClaimTypes.s_rootCatalogId].Item2);
+        }
+
+        return new Tuple<AuthUserEx, List<Claim>?, List<CatalogItem>?>(primaryAuth, claimList, null);
     }
 
     /*----------------------------------------------------------------------------
@@ -64,43 +220,40 @@ public static class Auth
         jwt = null;
         expires = null;
 
-        AuthUserEx primaryAuth = authAndClaims[0];
-        List<Claim> claimList = new List<Claim>();
+        Tuple<AuthUserEx, List<Claim>?, List<CatalogItem>?> authAndClaimsOrCatalogs = BuildAndPrimaryAuthAndClaimsListOrCatalogList(authAndClaims);
+        AuthUserEx primaryAuth = authAndClaimsOrCatalogs.Item1;
+        List<Claim>? claimList = authAndClaimsOrCatalogs.Item2;
+        List<CatalogItem>? catalogs = authAndClaimsOrCatalogs.Item3;
 
-        foreach (AuthUserEx authUser in authAndClaims)
+        if (catalogs != null)
         {
-            if (authUser.Claim == null)
-                continue;
-
-            if (authUser.ClaimValue != null && authUser.ClaimValue.Contains(','))
-            {
-                string[] values = authUser.ClaimValue.Split(",", StringSplitOptions.TrimEntries);
-                foreach (string value in values)
-                {
-                    claimList.Add(new Claim(authUser.Claim, value));
-                }
-            }
-            else
-            {
-                claimList.Add(new Claim(authUser.Claim, authUser.ClaimValue ?? string.Empty));
-            }
+            // handle the case where the user needs to choose from multiple catalogs
+            return new LoginResult()
+                   {
+                       email = primaryAuth.Email,
+                       displayName = primaryAuth.DisplayName,
+                       userId = primaryAuth.UserId.ToString(),
+                       showDatabaseRepair = false,
+                       allowResetPassword = false,
+                       catalog = null,
+                       catalogs = catalogs.ToArray()
+                   };
         }
 
-        claimList.Add(new Claim(ClaimTypes.Name, primaryAuth.DisplayName));
-        claimList.Add(new Claim(ClaimTypes.Email, primaryAuth.Email));
-        claimList.Add(new Claim(ClaimTypes.NameIdentifier, primaryAuth.UserId.ToString()));
+        if (claimList == null)
+            throw new TcExcption("Claim list and catalogs is null");
 
         expires = DateTime.UtcNow.AddDays(14);
 
         JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
         SecurityTokenDescriptor tokenDescriptor = new SecurityTokenDescriptor
-        {
-            Subject = new ClaimsIdentity(claimList),
-            Expires = expires,
-            SigningCredentials = new SigningCredentials(Key, SecurityAlgorithms.HmacSha256Signature),
-            Audience = Audience,
-            Issuer = Issuer
-        };
+                                                  {
+                                                      Subject = new ClaimsIdentity(claimList),
+                                                      Expires = expires,
+                                                      SigningCredentials = new SigningCredentials(Key, SecurityAlgorithms.HmacSha256Signature),
+                                                      Audience = Audience,
+                                                      Issuer = Issuer
+                                                  };
 
         SecurityToken token = handler.CreateToken(tokenDescriptor);
         jwt = handler.WriteToken(token);
@@ -117,10 +270,17 @@ public static class Auth
         if (login == null)
             throw new Catfun.Controller.TcExcptionInvalidArgument();
 
-        List<AuthUserEx> authAndClaims = Session.Database.GetAuthAndClaimsForEmail(correlationId, login.Email);
+        Guid? catalogId = null;
+
+        if (!string.IsNullOrEmpty(login.catalogId))
+        {
+            catalogId = Guid.Parse(login.catalogId);
+        }
+
+        List<AuthUserEx> authAndClaims = Session.Database.GetAuthAndClaimsForEmailAndCatalog(correlationId, login.email, catalogId);
         AuthUserEx primaryAuth = authAndClaims[0];
 
-        if (!BCrypt.Net.BCrypt.Verify(login.Password, primaryAuth.Password))
+        if (!BCrypt.Net.BCrypt.Verify(login.password, primaryAuth.Password))
             throw new Catfun.Controller.TcExcptionAuthenticationFailure();
 
         return BuildLoginResultFromAuthAndClaimsList(authAndClaims, out jwt, out expires);
@@ -169,9 +329,9 @@ public static class Auth
         Guid userId = Session.Database.CreateAuthUserForEmailPassword(correlationId, createParams.Email, createParams.Password);
 
         return new CreateAuthUserResult
-        {
-            UserId = userId.ToString()
-        };
+               {
+                   UserId = userId.ToString()
+               };
     }
 
     /*----------------------------------------------------------------------------
@@ -193,8 +353,8 @@ public static class Auth
             createParams.UserProfile.LastName);
 
         return new CreateAuthUserResult
-        {
-            UserId = userId.ToString()
-        };
+               {
+                   UserId = userId.ToString()
+               };
     }
 }

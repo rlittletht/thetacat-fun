@@ -24,14 +24,14 @@ public static class UserProfile
         string lastName)
     {
         sql.ExecuteNonQuery(
-            "DELETE FROM tc_userprofile WHERE id = @id",
+            "DELETE FROM tcat_userprofile WHERE id = @id",
             cmd =>
             {
                 cmd.AddParameterWithValue("@id", userId);
             });
 
         sql.ExecuteNonQuery(
-            "INSERT INTO tc_userprofile (id, firstname, lastname) VALUES (@id, @firstname, @lastname)",
+            "INSERT INTO tcat_userprofile (id, firstname, lastname) VALUES (@id, @firstname, @lastname)",
             cmd =>
             {
                 cmd.AddParameterWithValue("@id", userId);

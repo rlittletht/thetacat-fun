@@ -12,24 +12,31 @@ namespace Catfun.Database.Shared;
 ----------------------------------------------------------------------------*/
 public static class CatFunSql
 {
-    public static SqlCommandTextInit s_SelectBase_Auth = new SqlCommandTextInit("SELECT userid, email, password FROM tc_auth");
-    public static SqlCommandTextInit s_SelectBase_Claims = new SqlCommandTextInit("SELECT userid, claim, value FROM tc_claims");
-
+    // this will return ALL claims that match this userid, even if the user is no longer associated with the catalog
+    // to differentiate, you need to add a Where that verifies either the usercatalogmap.catalogid is not null OR
+    // the claims.catalogid is the root catalog
     public static SqlCommandTextInit s_SelectBase_AuthWithClaims =
         new SqlCommandTextInit(
-            "SELECT $$tc_auth$$.userid, $$tc_auth$$.email, $$tc_auth$$.password, "
-            + "$$tc_claims$$.claim, $$tc_claims$$.value, $$tc_userprofile$$.firstname, $$tc_userprofile$$.lastname "
-            + "FROM $$#tc_auth$$ "
-            + "LEFT OUTER JOIN $$#tc_userprofile$$ "
-            + "ON $$tc_auth$$.userid = $$tc_userprofile$$.id "
-            + "LEFT OUTER JOIN $$#tc_claims$$ "
-            + "ON $$tc_auth$$.userid = $$tc_claims$$.userid ",
+            "SELECT $$tcat_auth$$.userid, $$tcat_auth$$.email, $$tcat_auth$$.password, "
+            + "$$tcat_claims$$.claim, $$tcat_claims$$.value, $$tcat_userprofile$$.firstname, $$tcat_userprofile$$.lastname,"
+            + "$$tcat_claims$$.catalogid, $$tcat_catalogs$$.name, $$tcat_catalogs$$.description, $$tcat_usercatalogmap$$.catalogid "
+            + "FROM $$#tcat_auth$$ "
+            + "LEFT OUTER JOIN $$#tcat_userprofile$$ "
+            + "ON $$tcat_auth$$.userid = $$tcat_userprofile$$.id "
+            + "LEFT OUTER JOIN $$#tcat_claims$$ "
+            + "ON $$tcat_auth$$.userid = $$tcat_claims$$.userid "
+            + "LEFT OUTER JOIN $$#tcat_usercatalogmap$$ "
+            + "ON ($$tcat_auth$$.userid = $$tcat_usercatalogmap$$.userid AND $$tcat_claims$$.catalogid = $$tcat_usercatalogmap$$.catalogid)"
+            + "LEFT OUTER JOIN $$#tcat_catalogs$$ "
+            + "ON $$tcat_claims$$.catalogid= $$tcat_catalogs$$.id ",
             new TableAliases(
                 new Dictionary<string, string>
                 {
-                    { "tc_auth", "AUTH" },
-                    { "tc_claims", "CLAIMS" },
-                    { "tc_userprofile", "PROFILE" }
+                    { "tcat_auth", "AUTH" },
+                    { "tcat_claims", "CLAIMS" },
+                    { "tcat_userprofile", "PROFILE" },
+                    { "tcat_catalogs", "CATALOGS" },
+                    { "tcat_usercatalogmap", "USERCATALOGMAP" }
                 }));
 
     /*----------------------------------------------------------------------------

@@ -12,4 +12,7 @@ public class LoginResult : UiVisibility
     public string email { get; set; } = string.Empty;
     public string displayName { get; set; } = string.Empty;
     public string userId { get; set; } = string.Empty;
+    
+    public Catfun.Types.Wire.Catalog.CatalogItem? catalog { get; set; }
+    public Catfun.Types.Wire.Catalog.CatalogItem[]? catalogs { get; set; }
 }

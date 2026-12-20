@@ -14,6 +14,12 @@ namespace Catfun.Database.Shared;
 ----------------------------------------------------------------------------*/
 public static class Auth
 {
+    public static SqlCommandTextInit s_SelectBase_Auth =
+        new SqlCommandTextInit("SELECT userid, email, password FROM tcat_auth");
+
+    public static SqlCommandTextInit s_SelectBase_Claims =
+        new SqlCommandTextInit("SELECT userid, claim, value FROM tcat_claims");
+
     /*----------------------------------------------------------------------------
         %%Function: InsertNewAuthUser
         %%Qualified: Catfun.Database.Shared.Auth.InsertNewAuthUser
@@ -26,7 +32,7 @@ public static class Auth
         string passwordHash)
     {
         SqlCommandTextInit commandText = new SqlCommandTextInit(
-            "INSERT INTO tc_auth (userid, email, password) VALUES (@userid, @email, @password)");
+            "INSERT INTO tcat_auth (userid, email, password) VALUES (@userid, @email, @password)");
 
         sql.ExecuteNonQuery(
             commandText,
@@ -42,13 +48,38 @@ public static class Auth
         %%Function: GetAuthAndClaimsForEmail
         %%Qualified: Catfun.Database.Shared.Auth.GetAuthAndClaimsForEmail
     ----------------------------------------------------------------------------*/
-    public static List<AuthUserEx> GetAuthAndClaimsForEmail(
+    public static List<AuthUserEx> GetAuthAndClaimsForEmailOrUserIdAndCatalog(
         ISql sql,
         CorrelationID crid,
-        string email)
+        string? email,
+        Guid? userId,
+        Guid? catalogId)
     {
+        if (userId == null && email == null)
+            throw new ArgumentException("Either email or userId must be provided.");
+        
         SqlSelect select = new SqlSelect(CatFunSql.s_SelectBase_AuthWithClaims);
-        select.Where.Add("$$tc_auth$$.email = @email", SqlWhere.Op.And);
+        select.Where.StartGroup(SqlWhere.Op.And);
+        if (catalogId != null)
+        {
+            // be careful to match against usergroupsmap -- this will make sure the user
+            // is associated with this catalogid
+            select.Where.StartGroup(SqlWhere.Op.And);
+            select.Where.Add("$$tcat_usercatalogmap$$.catalogid IS NOT NULL", SqlWhere.Op.And);
+            select.Where.Add("$$tcat_usercatalogmap$$.catalogid = @catalogId", SqlWhere.Op.And);
+            select.Where.EndGroup();
+        }
+        else
+        {
+            select.Where.Add("$$tcat_usercatalogmap$$.catalogid IS NOT NULL", SqlWhere.Op.And);
+        }
+        select.Where.Add("$$tcat_claims$$.catalogid = @rootCatalogId", SqlWhere.Op.Or);
+        select.Where.EndGroup();
+        
+        if (email != null)
+            select.Where.Add("$$tcat_auth$$.email = @email", SqlWhere.Op.And);
+        if (userId != null)
+            select.Where.Add("$$tcat_auth$$.userid = @userId", SqlWhere.Op.And);
 
         List<AuthUserEx> rows =
             sql.ExecuteDelegatedQuery(
@@ -63,41 +94,46 @@ public static class Auth
                         Password = reader.GetString(2),
                         DisplayName = $"{reader.GetNullableString(5)} {reader.GetNullableString(6)}",
                         Claim = reader.GetNullableString(3),
-                        ClaimValue = reader.GetNullableString(4)
+                        ClaimValue = reader.GetNullableString(4),
+                        CatalogId = reader.GetNullableGuid(7),
+                        CatalogName = reader.GetNullableString(8),
+                        CatalogDescription = reader.GetNullableString(9)
                     };
                     building.Add(authUser);
                 },
                 CatFunSql.s_SelectBase_AuthWithClaims.Aliases,
-                cmd => cmd.AddParameterWithValue("@email", email));
+                cmd =>
+                {
+                    if (email != null)
+                        cmd.AddParameterWithValue("@email", email);
+                    if (userId != null)
+                        cmd.AddParameterWithValue("@userId", userId);
+                    
+                    if (catalogId != null)
+                        cmd.AddParameterWithValue("@catalogId", catalogId);
+                    
+                    cmd.AddParameterWithValue("@rootCatalogId", TCoreClaimTypes.s_rootCatalogId);
+                });
 
         return rows;
     }
 
+    public static List<AuthUserEx> GetAuthAndClaimsForEmailAndCatalog(
+        ISql sql,
+        CorrelationID crid,
+        string email,
+        Guid? catalogId)
+    {
+        return GetAuthAndClaimsForEmailOrUserIdAndCatalog(sql, crid, email, null, catalogId);
+    }
+    
     /*----------------------------------------------------------------------------
         %%Function: GetAuthInfoFromUser
         %%Qualified: Catfun.Database.Shared.Auth.GetAuthInfoFromUser
     ----------------------------------------------------------------------------*/
-    public static AuthUserEx GetAuthInfoFromUser(ISql sql, CorrelationID crid, Guid userId)
+    public static List<AuthUserEx> GetAuthInfoFromUserAndCatalog(ISql sql, CorrelationID crid, Guid userId, Guid? catalogId)
     {
-        SqlSelect select = new SqlSelect(CatFunSql.s_SelectBase_AuthWithClaims);
-        select.Where.Add("$$tc_auth$$.userid = @userId", SqlWhere.Op.And);
-
-        AuthUserEx authUser = sql.ExecuteDelegatedQuery<AuthUserEx>(
-            crid,
-            select.ToString(),
-            (ISqlReader reader, Guid _, ref AuthUserEx building) =>
-            {
-                building.UserId = reader.GetGuid(0);
-                building.Email = reader.GetString(1);
-                building.Password = reader.GetString(2);
-                building.DisplayName = $"{reader.GetNullableString(5)} {reader.GetNullableString(6)}";
-                building.Claim = reader.GetNullableString(3);
-                building.ClaimValue = reader.GetNullableString(4);
-            },
-            CatFunSql.s_SelectBase_AuthWithClaims.Aliases,
-            cmd => cmd.AddParameterWithValue("@userId", userId));
-
-        return authUser;
+        return GetAuthAndClaimsForEmailOrUserIdAndCatalog(sql, crid, null, userId, catalogId);
     }
 
     /*----------------------------------------------------------------------------
@@ -107,7 +143,7 @@ public static class Auth
     public static void UpdatePasswordForUser(ISql sql, CorrelationID crid, string email, string newPasswordHash)
     {
         sql.ExecuteNonQuery(
-            "UPDATE tc_auth SET password = @newPasswordHash WHERE email = @email",
+            "UPDATE tcat_auth SET password = @newPasswordHash WHERE email = @email",
             cmd =>
             {
                 cmd.AddParameterWithValue("@newPasswordHash", newPasswordHash);

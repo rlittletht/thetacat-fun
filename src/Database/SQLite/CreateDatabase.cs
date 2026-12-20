@@ -25,13 +25,13 @@ public static class CreateDatabase
     private static void CreateAuthTable(ISql connection)
     {
         connection.ExecuteNonQuery(
-            "CREATE TABLE IF NOT EXISTS tc_auth ("
+            "CREATE TABLE IF NOT EXISTS tcat_auth ("
             + "email NVARCHAR(128) NOT NULL PRIMARY KEY,"
             + "password NVARCHAR(128) NOT NULL,"
             + "userid VARCHAR(36) NOT NULL);");
 
         SqlCommandTextInit insertAuth = new SqlCommandTextInit(
-            "INSERT OR IGNORE INTO tc_auth (email, password, userid) VALUES (@email, @password, @userid)");
+            "INSERT OR IGNORE INTO tcat_auth (email, password, userid) VALUES (@email, @password, @userid)");
 
         connection.ExecuteNonQuery(
             insertAuth,
@@ -52,21 +52,23 @@ public static class CreateDatabase
     private static void CreateClaimsTable(ISql connection)
     {
         connection.ExecuteNonQuery(
-            "CREATE TABLE IF NOT EXISTS tc_claims ("
+            "CREATE TABLE IF NOT EXISTS tcat_claims ("
             + "userid VARCHAR(36) NOT NULL,"
+            + "catalogid VARCHAR(36) NOT NULL,"
             + "claim NVARCHAR(128) NOT NULL,"
             + "value NVARCHAR(512) NULL,"
             + "PRIMARY KEY('userid','claim'));");
 
         SqlCommandTextInit insertClaim = new SqlCommandTextInit(
-            "INSERT OR IGNORE INTO tc_claims (userid, claim, value) VALUES (@userid, @claim, @value)");
+            "INSERT OR IGNORE INTO tcat_claims (userid, catalogid, claim, value) VALUES (@userid, @catalogid, @claim, @value)");
 
         connection.ExecuteNonQuery(
             insertClaim,
             cmd =>
             {
                 cmd.AddParameterWithValue("@userid", Database.s_rootUserId);
-                cmd.AddParameterWithValue("@claim", TCoreClaimTypes.AssetAccess);
+                cmd.AddParameterWithValue("@catalogid", TCoreClaimTypes.s_rootCatalogId);
+                cmd.AddParameterWithValue("@claim", TCoreClaimTypes.ResetPassword);
                 cmd.AddParameterWithValue(
                     "@value",
                     string.Join(",", [TCoreClaimTypes.Access_Read, TCoreClaimTypes.Access_Write, TCoreClaimTypes.Access_Create]));
@@ -77,6 +79,19 @@ public static class CreateDatabase
             cmd =>
             {
                 cmd.AddParameterWithValue("@userid", Database.s_rootUserId);
+                cmd.AddParameterWithValue("@catalogid", TCoreClaimTypes.s_rootCatalogId);
+                cmd.AddParameterWithValue("@claim", TCoreClaimTypes.DatabaseRepair);
+                cmd.AddParameterWithValue(
+                    "@value",
+                    string.Join(",", [TCoreClaimTypes.Access_Read, TCoreClaimTypes.Access_Write, TCoreClaimTypes.Access_Create]));
+            });
+
+        connection.ExecuteNonQuery(
+            insertClaim,
+            cmd =>
+            {
+                cmd.AddParameterWithValue("@userid", Database.s_rootUserId);
+                cmd.AddParameterWithValue("@catalogid", TCoreClaimTypes.s_rootCatalogId);
                 cmd.AddParameterWithValue("@claim", TCoreClaimTypes.UserProfile);
                 cmd.AddParameterWithValue(
                     "@value",
@@ -91,10 +106,36 @@ public static class CreateDatabase
     private static void CreateUserProfileTable(ISql connection)
     {
         connection.ExecuteNonQuery(
-            "CREATE TABLE IF NOT EXISTS tc_userprofile ("
+            "CREATE TABLE IF NOT EXISTS tcat_userprofile ("
             + "id VARCHAR(36) NOT NULL PRIMARY KEY,"
             + "firstname VARCHAR(64) NOT NULL,"
             + "lastname VARCHAR(64) NOT NULL);");
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: CreateUserCatalogMapTable
+        %%Qualified: Catfun.Database.SQLite.CreateDatabase.CreateUserCatalogMapTable
+    ----------------------------------------------------------------------------*/
+    private static void CreateUserCatalogMapTable(ISql connection)
+    {
+        connection.ExecuteNonQuery(
+            "CREATE TABLE IF NOT EXISTS tcat_usercatalogmap ("
+            + "userid VARCHAR(36) NOT NULL,"
+            + "catalogid VARCHAR(36) NOT NULL,"
+            + "PRIMARY KEY('userid','catalogid'));");
+    }
+
+    /*----------------------------------------------------------------------------
+        %%Function: CreateCatalogsTable
+        %%Qualified: Catfun.Database.SQLite.CreateDatabase.CreateCatalogsTable
+    ----------------------------------------------------------------------------*/
+    private static void CreateCatalogsTable(ISql connection)
+    {
+        connection.ExecuteNonQuery(
+            "CREATE TABLE IF NOT EXISTS tcat_catalogs ("
+            + "id VARCHAR(36) NOT NULL PRIMARY KEY,"
+            + "name NVARCHAR(50) NOT NULL,"
+            + "description NVARCHAR(256) NOT NULL);");
     }
 
     /*----------------------------------------------------------------------------
@@ -109,6 +150,8 @@ public static class CreateDatabase
         CreateAuthTable(connection);
         CreateClaimsTable(connection);
         CreateUserProfileTable(connection);
+        CreateUserCatalogMapTable(connection);
+        CreateCatalogsTable(connection);
         return connection;
     }
 
@@ -143,19 +186,29 @@ public static class CreateDatabase
     ----------------------------------------------------------------------------*/
     public static void ConvertDatabaseAsNeeded(ISql connection)
     {
-        if (!IsTableDefined(connection, "tc_auth"))
+        if (!IsTableDefined(connection, "tcat_auth"))
         {
             CreateAuthTable(connection);
         }
 
-        if (!IsTableDefined(connection, "tc_claims"))
+        if (!IsTableDefined(connection, "tcat_claims"))
         {
             CreateClaimsTable(connection);
         }
 
-        if (!IsTableDefined(connection, "tc_userprofile"))
+        if (!IsTableDefined(connection, "tcat_userprofile"))
         {
             CreateUserProfileTable(connection);
+        }
+
+        if (!IsTableDefined(connection, "tcat_usercatalogmap"))
+        {
+            CreateUserCatalogMapTable(connection);
+        }
+
+        if (!IsTableDefined(connection, "tcat_catalogs"))
+        {
+            CreateCatalogsTable(connection);
         }
     }
 }
